@@ -1,13 +1,53 @@
 # OpenFOAM installation instructions for macOS
 Prepared by Ivan Batistić and Philip Cardiff
 
-## Making case-sensitive volume for OpenFOAM installation 
+***
 
-Case sensitive volume for OpenFOAM installations can be constructed using `diskutil`. 
+## Preliminaries
+
+- Install Xcode and the Xcode command line tools
+ ```
+xcode-select --install
+```
+- Install Homebrew. There are many guides for this (such as [this one](https://mac.install.guide/homebrew/3)), and the process is simple.
+
+- Use Homebrew to install the required packages:
+```
+brew install open-mpi
+brew install boost
+brew install cgal
+brew install metis
+brew install libomp
+brew install scotch
+```
+- Download and install ParaView from the [website](https://www.paraview.org/download/).
+Add an alias to launch it from a terminal within an OpenFOAM case:
+```
+echo "alias parax="touch case.foam && open -n case.foam &"" >> $HOME/.bash_profile
+```
+- To avoid terminal warnings during OpenFOAM compilation, add the following to `.bash_profile` to raise the file descriptor limit:
+```
+echo "[ "$(ulimit -n)" -lt "4096" ] && ulimit -n 4096" >> $HOME/.bash_profile
+```
+
+- Install GNU sed (`gsed`) and make it the default `sed`:
+```
+brew install gsed
+echo "PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"" >> $HOME/.bash_profile
+```
+
+***
+
+
+### Making case-sensitive volume for OpenFOAM installation 
+
+A Case sensitive volume for OpenFOAM installations can be constructed using `diskutil`. 
 ```
 diskutil ap addVolume disk3 'Case-sensitive APFS' OpenFOAM -role D
 ```
-This approach is taken from Kevin Nolan CFDonline [post](https://www.cfd-online.com/Forums/openfoam-installation/253538-installing-openfoam-macos-apple-silicon-2.html#post879486).
+This approach is based on a post by Kevin Nolan on [CFDonline](https://www.cfd-online.com/Forums/openfoam-installation/253538-installing-openfoam-macos-apple-silicon-2.html#post879486).
+
+***
 
 ## OpenFOAM 12 on macOS 15.4.1 (24E263, m4 Pro chip)
 
@@ -15,41 +55,47 @@ Locate terminal in `/Volumes/OpenFOAM/` and clone OpenFOAM-12 repository:
 ```
 cd /Volumes/OpenFOAM/
 git clone https://github.com/OpenFOAM/OpenFOAM-12.git
+cd OpenFOAM-12
 ```  
 Instruction on making case-sensitive volume called OpenFOAM can be found in the first section.
 
-Download OpenFOAM-12 patch for macOS system (from [openfoam-os-x](https://github.com/mrklein/openfoam-os-x/tree/master#) repository), patch can be downloaded using:  
-`curl -O https://github.com/mrklein/openfoam-os-x/master/OpenFOAM-12-17d0158143.patch`
-Checkout to the patch number hash number:  
-`git checkout 17d0158143`  
+Download the OpenFOAM-12 patch for macOS system (from [openfoam-os-x](https://github.com/mrklein/openfoam-os-x/tree/master#) repository), patch can be downloaded using:  
+```
+curl -O https://github.com/mrklein/openfoam-os-x/master/OpenFOAM-12-17d0158143.patch
+```
+Check out the commit corresponding to the patch:  
+```
+git checkout 17d0158143
+```  
 Apply patch:  
-`git apply OpenFOAM-12-17d0158143.patch`  
+```
+git apply OpenFOAM-12-17d0158143.patch
+```  
 
-In `wmake/rules/darwin64Clang/c` file replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.  
+In the file `wmake/rules/darwin64Clang/c`, replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.  
 Same in `wmake/rules/darwin64Clang/c++` file replace: `xcrun c++ -arch x86_64 -std=c++14` with `xcrun c++ -arch arm64 -std=c++14`
 
-Check scotch version using `brew info scotch` and update the `SCOTCH_VERSION` and `SCOTCH_ARCH_PATH` in `etc/congif.sh/scotch`:
+Check the installed scotch version using `brew info scotch` and update the `SCOTCH_VERSION` and `SCOTCH_ARCH_PATH` in `etc/congif.sh/scotch`:
 ```
 export SCOTCH_VERSION=scotch-system
 export SCOTCH_ARCH_PATH=/opt/homebrew/Cellar/scotch/7.0.7
 ```
 
-In `etc/bashrc` set following decomposition libraries:
+In `etc/bashrc` set the following decomposition library options:
 ```
 export SCOTCH_TYPE=system
 export METIS_TYPE=none
 export PARMETIS_TYPE=none
 export ZOLTAN_TYPE=none
 ```
-Download patch for `etc` directory:  
-[etc.OpenFOAM-12.patch](https://github.com/user-attachments/files/20137704/etc.OpenFOAM-12.patch)   
+Download the patch for the `etc` directory: [etc.OpenFOAM-12.patch](https://github.com/user-attachments/files/20137704/etc.OpenFOAM-12.patch)      
 Apply patch:  
-`git apply etc.OpenFOAM-12.patch`   
+```
+git apply etc.OpenFOAM-12.patch
+```   
 
 
-
-
-`template` keyword is making problem for compiler in the code like this:  
+The use of the `template` keyword causes compilation errors in the following code snippet:
 ```
 FvFaceCellWave<FvWallInfoType, TrackingData>::template
 listListSizes(mesh.boundary()),
@@ -58,7 +104,7 @@ and should look like this:
 ```
 FvFaceCellWave<FvWallInfoType, TrackingData>::listListSizes(mesh.boundary()),
 ```
-The keyword template needs to be removed in following files:  
+The template keyword should be removed in the following files::  
 - `fvPatchDistWaveTemplates.C` on lines 118:  
 File path: `./src/finiteVolume/fvMesh/wallDist/fvPatchDistWave/fvPatchDistWaveTemplates.C`
 - `fvcSmooth.C` on lines 102, 207 and 315:  
@@ -76,7 +122,7 @@ In `./src/OSspecific/POSIX/signals/sigFpe.C` comment out line in which `xmmintri
 #include <unistd.h>
 #endif
 ```
-In same file replace code:
+In the same file, replace the following code:
 ```
         #if defined(darwin64)
 	 _mm_setcsr(_MM_MASK_MASK &~
@@ -93,8 +139,80 @@ with
         #endif
 ```
 
-The code is now ready for compilation:
+After applying all changes, compile OpenFOAM using:
 ```
 source etc/bashrc
 ./Allwmake -j -s -k | tee log.Allwmake
 ```
+Add alias to `.bash_profile`
+```
+echo "alias openfoamv12='source /Volumes/OpenFOAM/OpenFOAM-12/etc/bashrc'" >> $HOME/.bash_profile
+```
+
+***
+
+
+## OpenFOAM-v2406 on macOS 15.4.1 (24E263, m4 Pro chip)
+
+Installation steps here are the same posted by Kevin Nolan on [CFDonline](https://www.cfd-online.com/Forums/openfoam-installation/253538-installing-openfoam-macos-apple-silicon-2.html#post879486).
+
+Locate terminal in `/Volumes/OpenFOAM/` and download OpenFOAM-v2406:   
+```
+cd /Volumes/OpenFOAM/
+curl -L https://dl.openfoam.com/source/v2412/OpenFOAM-v2406.tgz > OpenFOAM-v2406.tgz 
+tar xzf OpenFOAM-v2406.tgz
+cd OpenFOAM-v2406
+```  
+Instructions for creating a case-sensitive volume named OpenFOAM can be found in the first section.
+
+Check the installed scotch version using 
+```brew info scotch```
+ and update the `SCOTCH_VERSION` and `SCOTCH_ARCH_PATH` in `etc/congif.sh/scotch`:
+```
+export SCOTCH_VERSION=scotch-system
+export SCOTCH_ARCH_PATH=/opt/homebrew/Cellar/scotch/7.0.7
+```
+Override default settings in the OpenFOAM build system, without editing the global files:
+```
+mkdir -p $HOME/.OpenFOAM
+echo 'WM_COMPILER=Clang' > $HOME/.OpenFOAM/prefs.sh
+echo 'WM_COMPILE_OPTION=Opt' >> $HOME/.OpenFOAM/prefs.sh
+echo 'WM_MPLIB=SYSTEMOPENMPI' >> $HOME/.OpenFOAM/prefs.sh
+echo 'export WM_NCOMPPROCS=$(sysctl -n hw.ncpu)' >> $HOME/.OpenFOAM/prefs.sh
+echo 'WM_LABEL_SIZE=32' >> $HOME/.OpenFOAM/prefs.sh
+```
+
+After applying all changes, compile OpenFOAM:
+```
+source etc/bashrc
+./Allwmake -j -s -k | tee log.Allwmake
+```
+Add an alias to your `.bash_profile`
+```
+echo "alias openfoamv2406='source /Volumes/OpenFOAM/OpenFOAM-v2406/etc/bashrc'" >> $HOME/.bash_profile
+```
+If you use a `run` folder, create it:
+```
+mkdir -p /Volumes/OpenFOAM/$USER-$WM_PROJECT_VERSION
+mkdir -p /Volumes/OpenFOAM/$USER-$WM_PROJECT_VERSION/run
+```
+Then update the path in `/Volumes/OpenFOAM/OpenFOAM-v2412/etc/bashrc`
+```
+export WM_PROJECT_USER_DIR="/Volumes/OpenFOAM/${USER:-user}-$WM_PROJECT_VERSION"
+```
+***
+
+
+## OpenFOAM-v2312 on macOS 15.4.1 (24E263, m4 Pro chip)
+
+Follow the same steps as for v2406, with one change:
+
+Edit the file `./src/OpenFOAM/db/IOstreams/memory/memoryStreamBuffer.H` at lines 523 and 524 to:
+```
+// Increase capacity (doubling)
+ newCapacity =
+     Foam::max(label(len), label(2*storage_.size()));
+```
+
+
+***
