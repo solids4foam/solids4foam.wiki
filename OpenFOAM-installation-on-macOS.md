@@ -146,7 +146,76 @@ source etc/bashrc
 ```
 Add alias to `.bash_profile`
 ```
-echo "alias openfoamv12='source /Volumes/OpenFOAM/OpenFOAM-12/etc/bashrc'" >> $HOME/.bash_profile
+echo "alias openfoam12='source /Volumes/OpenFOAM/OpenFOAM-12/etc/bashrc'" >> $HOME/.bash_profile
+```
+
+***
+
+
+## OpenFOAM 9 on macOS 15.4.1 (24E263, m4 Pro chip)
+
+Locate terminal in `/Volumes/OpenFOAM/` and clone OpenFOAM-9 repository:   
+```
+cd /Volumes/OpenFOAM/
+git clone https://github.com/OpenFOAM/OpenFOAM-9.git
+cd OpenFOAM-9
+```  
+Instruction on making case-sensitive volume called OpenFOAM can be found in the first section.
+
+Download the OpenFOAM-9 patch for macOS system (from [openfoam-os-x](https://github.com/mrklein/openfoam-os-x/tree/master#) repository), patch can be downloaded using:  
+```
+curl -O https://github.com/mrklein/openfoam-os-x/master/OpenFOAM-9-2b1d7d67c.patch
+```
+Check out the commit corresponding to the patch:  
+```
+git checkout 2b1d7d67c
+```  
+Apply patch:  
+```
+git apply OpenFOAM-9-2b1d7d67c.patch
+```  
+
+In the file `wmake/rules/darwin64Clang/c`, replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.  
+Same in `wmake/rules/darwin64Clang/c++` file, replace: `xcrun c++ -arch x86_64 -std=c++14` with `xcrun c++ -arch arm64 -std=c++14`
+
+Check the installed scotch version using `brew info scotch` and update the `SCOTCH_VERSION` and `SCOTCH_ARCH_PATH` in `etc/congif.sh/scotch`:
+```
+export SCOTCH_VERSION=scotch-system
+export SCOTCH_ARCH_PATH=/opt/homebrew/Cellar/scotch/7.0.7
+```
+
+In `./src/OSspecific/POSIX/signals/sigFpe.C` comment out line in which `xmmintrin.h` is included:
+```
+#if defined(darwin64)
+//#include <xmmintrin.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
+```
+In the same file, comment the code on lines 214-219:
+```
+        #if defined(darwin64)
+        //_mm_setcsr(_MM_MASK_MASK &~
+        //           (_MM_MASK_OVERFLOW|_MM_MASK_INVALID|_MM_MASK_DIV_ZERO));
+        #endif
+```
+In `/src/OpenFOAM/containers/Lists/FixedList/FixedList.C` replace line 90 with:
+```
+    if (this->size() < a.size())
+```
+
+After applying all changes, compile OpenFOAM using:
+```
+source etc/bashrc
+./Allwmake -j -s -k | tee log.Allwmake
+```
+
+During compilation, many warnings appear due to the use of the move function without the `std::` namespace.  
+This can be resolved by adding `using std::move`; in each source file, but in the end, it’s only a warning.
+
+Add alias to `.bash_profile`
+```
+echo "alias openfoam9='source /Volumes/OpenFOAM/OpenFOAM-9/etc/bashrc'" >> $HOME/.bash_profile
 ```
 
 ***
