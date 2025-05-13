@@ -216,3 +216,39 @@ Edit the file `./src/OpenFOAM/db/IOstreams/memory/memoryStreamBuffer.H` at lines
 
 
 ***
+
+## Installing PETSc from source on macOS 15.4.1 (24E263, m4 Pro chip)
+
+These steps describe how to build PETSc from source on macOS.
+In this example, the installation directory is a case-sensitive OpenFOAM volume.
+
+```
+cd /Volumes/OpenFOAM
+git clone -b main https://gitlab.com/petsc/petsc.git
+cd petsc
+```
+Configure the build:
+
+```
+./configure --with-mpi=1 --with-debugging=0 COPTFLAGS='-O3 -march=native -mtune=native' CXXOPTFLAGS='-O3 -march=native -mtune=native' FOPTFLAGS='-O3' --with-mumps=1 --download-mumps=yes --with-hypre=1 --download-hypre=yes --download-scalapack
+```
+
+> [!NOTE]  
+> This configuration is optimized for performance and includes MUMPS, HYPRE, and ScaLAPACK.
+
+Compile the code:
+
+```
+make -j PETSC_DIR=/Volumes/OpenFOAM/petsc PETSC_ARCH=arch-darwin-c-opt all 
+```
+
+Set environment variables by adding `PETSC_DIR` and `PETSC_ARCH` to ./bash_profile
+
+```
+echo "export PETSC_DIR=/Volumes/OpenFOAM/petsc" >> $HOME/.bash_profile
+echo "export PETSC_ARCH=arch-darwin-c-opt" >> $HOME/.bash_profile
+```
+
+You are now ready to build solids4foam with PETSc support. 
+Don't forget to your profile or restart your terminal:
+
