@@ -242,7 +242,7 @@ Compile the code:
 make -j PETSC_DIR=/Volumes/OpenFOAM/petsc PETSC_ARCH=arch-darwin-c-opt all 
 ```
 
-Set environment variables by adding `PETSC_DIR` and `PETSC_ARCH` to ./bash_profile
+Set environment variables by adding `PETSC_DIR` and `PETSC_ARCH` to `./bash_profile`:
 
 ```
 echo "export PETSC_DIR=/Volumes/OpenFOAM/petsc" >> $HOME/.bash_profile
