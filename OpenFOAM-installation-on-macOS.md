@@ -71,6 +71,10 @@ Apply patch:
 ```
 git apply OpenFOAM-12-17d0158143.patch
 ```  
+or, if this fails, then
+```
+git apply --reject --whitespace=fix OpenFOAM-12-17d0158143.patch
+```
 
 In the file `wmake/rules/darwin64Clang/c`, replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.  
 Same in `wmake/rules/darwin64Clang/c++` file replace: `xcrun c++ -arch x86_64 -std=c++14` with `xcrun c++ -arch arm64 -std=c++14`
