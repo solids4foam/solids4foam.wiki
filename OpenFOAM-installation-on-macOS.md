@@ -275,6 +275,11 @@ export WM_PROJECT_USER_DIR="/Volumes/OpenFOAM/${USER:-user}-$WM_PROJECT_VERSION"
 ```
 ***
 
+## OpenFOAM-v2406 on macOS 15.4.1 (24E263, m4 Pro chip)
+
+Follow the same steps as for v2412.
+
+***
 
 ## OpenFOAM-v2312 on macOS 15.4.1 (24E263, m4 Pro chip)
 
