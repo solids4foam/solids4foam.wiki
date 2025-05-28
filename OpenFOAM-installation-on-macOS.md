@@ -225,16 +225,16 @@ echo "alias openfoam9='source /Volumes/OpenFOAM/OpenFOAM-9/etc/bashrc'" >> $HOME
 ***
 
 
-## OpenFOAM-v2406 on macOS 15.4.1 (24E263, m4 Pro chip)
+## OpenFOAM-v2412 on macOS 15.4.1 (24E263, m4 Pro chip)
 
 Installation steps here are the same posted by Kevin Nolan on [CFDonline](https://www.cfd-online.com/Forums/openfoam-installation/253538-installing-openfoam-macos-apple-silicon-2.html#post879486).
 
-Locate terminal in `/Volumes/OpenFOAM/` and download OpenFOAM-v2406:   
+Locate terminal in `/Volumes/OpenFOAM/` and download OpenFOAM-v2412:   
 ```
 cd /Volumes/OpenFOAM/
-curl -L https://dl.openfoam.com/source/v2412/OpenFOAM-v2406.tgz > OpenFOAM-v2406.tgz 
-tar xzf OpenFOAM-v2406.tgz
-cd OpenFOAM-v2406
+curl -L https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz > OpenFOAM-v2412.tgz 
+tar xzf OpenFOAM-v2412.tgz
+cd OpenFOAM-v2412
 ```  
 Instructions for creating a case-sensitive volume named OpenFOAM can be found in the first section.
 
@@ -262,7 +262,7 @@ source etc/bashrc
 ```
 Add an alias to your `.bash_profile`
 ```
-echo "alias openfoamv2406='source /Volumes/OpenFOAM/OpenFOAM-v2406/etc/bashrc'" >> $HOME/.bash_profile
+echo "alias openfoamv2412='source /Volumes/OpenFOAM/OpenFOAM-v2412/etc/bashrc'" >> $HOME/.bash_profile
 ```
 If you use a `run` folder, create it:
 ```
