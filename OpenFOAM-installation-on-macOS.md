@@ -314,6 +314,13 @@ Configure the build:
 > [!NOTE]  
 > This configuration is optimized for performance and includes MUMPS, HYPRE, and ScaLAPACK.
 
+> [!NOTE]  
+> PETSc defaults to using 32-bit integers for indexing (`sizeof(PetscInt) == 4`).
+> For larger index sizes, or to ensure compatibility with an OpenFOAM build that
+> uses 64-bit `label`s, PETSc can be configured to use 64-bit indices by passing
+> [`--with-64-bit-indices`](https://petsc.org/main/manualpages/Sys/PetscInt/)
+> to the `configure` script.
+
 Compile the code:
 
 ```
