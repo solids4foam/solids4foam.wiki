@@ -39,9 +39,9 @@ echo "PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"" >> $HOME/.bash_prof
 ***
 
 
-### Making case-sensitive volume for OpenFOAM installation 
+### Making case-sensitive volume for OpenFOAM installation
 
-A Case sensitive volume for OpenFOAM installations can be constructed using `diskutil`. 
+A Case sensitive volume for OpenFOAM installations can be constructed using `diskutil`.
 ```
 diskutil ap addVolume disk3 'Case-sensitive APFS' OpenFOAM -role D
 ```
@@ -51,32 +51,32 @@ This approach is based on a post by Kevin Nolan on [CFDonline](https://www.cfd-o
 
 ## OpenFOAM 12 on macOS 15.4.1 (24E263, m4 Pro chip)
 
-Locate terminal in `/Volumes/OpenFOAM/` and clone OpenFOAM-12 repository:   
+Locate terminal in `/Volumes/OpenFOAM/` and clone OpenFOAM-12 repository:
 ```
 cd /Volumes/OpenFOAM/
 git clone https://github.com/OpenFOAM/OpenFOAM-12.git
 cd OpenFOAM-12
-```  
+```
 Instruction on making case-sensitive volume called OpenFOAM can be found in the first section.
 
-Download the OpenFOAM-12 patch for macOS system (from [openfoam-os-x](https://github.com/mrklein/openfoam-os-x/tree/master#) repository), patch can be downloaded using:  
+Download the OpenFOAM-12 patch for macOS system (from [openfoam-os-x](https://github.com/mrklein/openfoam-os-x/tree/master#) repository), patch can be downloaded using:
 ```
 curl -O https://github.com/mrklein/openfoam-os-x/master/OpenFOAM-12-17d0158143.patch
 ```
-Check out the commit corresponding to the patch:  
+Check out the commit corresponding to the patch:
 ```
 git checkout 17d0158143
-```  
-Apply patch:  
+```
+Apply patch:
 ```
 git apply OpenFOAM-12-17d0158143.patch
-```  
+```
 or, if this fails, then
 ```
 git apply --reject --whitespace=fix OpenFOAM-12-17d0158143.patch
 ```
 
-In the file `wmake/rules/darwin64Clang/c`, replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.  
+In the file `wmake/rules/darwin64Clang/c`, replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.
 Same in `wmake/rules/darwin64Clang/c++` file replace: `xcrun c++ -arch x86_64 -std=c++14` with `xcrun c++ -arch arm64 -std=c++14`
 
 Check the installed scotch version using `brew info scotch` and update the `SCOTCH_VERSION` and `SCOTCH_ARCH_PATH` in `etc/congif.sh/scotch`:
@@ -92,11 +92,11 @@ export METIS_TYPE=none
 export PARMETIS_TYPE=none
 export ZOLTAN_TYPE=none
 ```
-Download the patch for the `etc` directory: [etc.OpenFOAM-12.patch](https://github.com/user-attachments/files/20137704/etc.OpenFOAM-12.patch)      
-Apply patch:  
+Download the patch for the `etc` directory: [etc.OpenFOAM-12.patch](https://github.com/user-attachments/files/20137704/etc.OpenFOAM-12.patch)
+Apply patch:
 ```
 git apply etc.OpenFOAM-12.patch
-```   
+```
 
 
 The use of the `template` keyword causes compilation errors in the following code snippet:
@@ -108,14 +108,14 @@ and should look like this:
 ```
 FvFaceCellWave<FvWallInfoType, TrackingData>::listListSizes(mesh.boundary()),
 ```
-The template keyword should be removed in the following files::  
-- `fvPatchDistWaveTemplates.C` on lines 118:  
+The template keyword should be removed in the following files::
+- `fvPatchDistWaveTemplates.C` on lines 118:
 File path: `./src/finiteVolume/fvMesh/wallDist/fvPatchDistWave/fvPatchDistWaveTemplates.C`
-- `fvcSmooth.C` on lines 102, 207 and 315:  
+- `fvcSmooth.C` on lines 102, 207 and 315:
 File path: `finiteVolume/fvc/fvcSmooth/fvcSmooth.C`
-- `fvMeshStitchersMoving.C` on lines 594 and 644:  
+- `fvMeshStitchersMoving.C` on lines 594 and 644:
 File path: `./src/fvMeshStitchers/moving/fvMeshStitchersMoving.C`
-- `smoothDelta.C` on line 119:  
+- `smoothDelta.C` on line 119:
 File path: `./src/MomentumTransportModels/momentumTransportModels/LES/LESdeltas/smoothDelta/smoothDelta.C`
 
 In `./src/OSspecific/POSIX/signals/sigFpe.C` comment out line in which `xmmintrin.h` is included:
@@ -129,17 +129,17 @@ In `./src/OSspecific/POSIX/signals/sigFpe.C` comment out line in which `xmmintri
 In the same file, replace the following code:
 ```
         #if defined(darwin64)
-	 _mm_setcsr(_MM_MASK_MASK &~
-	            (_MM_MASK_OVERFLOW|_MM_MASK_INVALID|_MM_MASK_DIV_ZERO));
+         _mm_setcsr(_MM_MASK_MASK &~
+                    (_MM_MASK_OVERFLOW|_MM_MASK_INVALID|_MM_MASK_DIV_ZERO));
         #endif
 ```
 with
 ```
-	#if defined(__x86_64__) || defined(_M_X64)
+        #if defined(__x86_64__) || defined(_M_X64)
             #include <xmmintrin.h> // needed for _mm_setcsr and masks
 
             _mm_setcsr(_MM_MASK_MASK &~
-	       (_MM_MASK_OVERFLOW | _MM_MASK_INVALID | _MM_MASK_DIV_ZERO));
+               (_MM_MASK_OVERFLOW | _MM_MASK_INVALID | _MM_MASK_DIV_ZERO));
         #endif
 ```
 
@@ -158,28 +158,28 @@ echo "alias openfoam12='source /Volumes/OpenFOAM/OpenFOAM-12/etc/bashrc'" >> $HO
 
 ## OpenFOAM 9 on macOS 15.4.1 (24E263, m4 Pro chip)
 
-Locate terminal in `/Volumes/OpenFOAM/` and clone OpenFOAM-9 repository:   
+Locate terminal in `/Volumes/OpenFOAM/` and clone OpenFOAM-9 repository:
 ```
 cd /Volumes/OpenFOAM/
 git clone https://github.com/OpenFOAM/OpenFOAM-9.git
 cd OpenFOAM-9
-```  
+```
 Instruction on making case-sensitive volume called OpenFOAM can be found in the first section.
 
-Download the OpenFOAM-9 patch for macOS system (from [openfoam-os-x](https://github.com/mrklein/openfoam-os-x/tree/master#) repository), patch can be downloaded using:  
+Download the OpenFOAM-9 patch for macOS system (from [openfoam-os-x](https://github.com/mrklein/openfoam-os-x/tree/master#) repository), patch can be downloaded using:
 ```
 curl -O https://github.com/mrklein/openfoam-os-x/master/OpenFOAM-9-2b1d7d67c.patch
 ```
-Check out the commit corresponding to the patch:  
+Check out the commit corresponding to the patch:
 ```
 git checkout 2b1d7d67c
-```  
-Apply patch:  
+```
+Apply patch:
 ```
 git apply OpenFOAM-9-2b1d7d67c.patch
-```  
+```
 
-In the file `wmake/rules/darwin64Clang/c`, replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.  
+In the file `wmake/rules/darwin64Clang/c`, replace: `xcrun cc -arch x86_64` with `xcrun cc -arch arm64`.
 Same in `wmake/rules/darwin64Clang/c++` file, replace: `xcrun c++ -arch x86_64 -std=c++14` with `xcrun c++ -arch arm64 -std=c++14`
 
 Check the installed scotch version using `brew info scotch` and update the `SCOTCH_VERSION` and `SCOTCH_ARCH_PATH` in `etc/congif.sh/scotch`:
@@ -214,7 +214,7 @@ source etc/bashrc
 ./Allwmake -j -s -k | tee log.Allwmake
 ```
 
-During compilation, many warnings appear due to the use of the move function without the `std::` namespace.  
+During compilation, many warnings appear due to the use of the move function without the `std::` namespace.
 This can be resolved by adding `using std::move`; in each source file, but in the end, it’s only a warning.
 
 Add alias to `.bash_profile`
@@ -229,16 +229,16 @@ echo "alias openfoam9='source /Volumes/OpenFOAM/OpenFOAM-9/etc/bashrc'" >> $HOME
 
 Installation steps here are the same posted by Kevin Nolan on [CFDonline](https://www.cfd-online.com/Forums/openfoam-installation/253538-installing-openfoam-macos-apple-silicon-2.html#post879486).
 
-Locate terminal in `/Volumes/OpenFOAM/` and download OpenFOAM-v2412:   
+Locate terminal in `/Volumes/OpenFOAM/` and download OpenFOAM-v2412:
 ```
 cd /Volumes/OpenFOAM/
-curl -L https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz > OpenFOAM-v2412.tgz 
+curl -L https://dl.openfoam.com/source/v2412/OpenFOAM-v2412.tgz > OpenFOAM-v2412.tgz
 tar xzf OpenFOAM-v2412.tgz
 cd OpenFOAM-v2412
-```  
+```
 Instructions for creating a case-sensitive volume named OpenFOAM can be found in the first section.
 
-Check the installed scotch version using 
+Check the installed scotch version using
 ```brew info scotch```
  and update the `SCOTCH_VERSION` and `SCOTCH_ARCH_PATH` in `etc/congif.sh/scotch`:
 ```
@@ -311,10 +311,10 @@ Configure the build:
 ./configure --with-mpi=1 --with-debugging=0 COPTFLAGS='-O3 -march=native -mtune=native' CXXOPTFLAGS='-O3 -march=native -mtune=native' FOPTFLAGS='-O3' --with-mumps=1 --download-mumps=yes --with-hypre=1 --download-hypre=yes --download-scalapack
 ```
 
-> [!NOTE]  
+> [!NOTE]
 > This configuration is optimized for performance and includes MUMPS, HYPRE, and ScaLAPACK.
 
-> [!NOTE]  
+> [!NOTE]
 > PETSc defaults to using 32-bit integers for indexing (`sizeof(PetscInt) == 4`).
 > For larger index sizes, or to ensure compatibility with an OpenFOAM build that
 > uses 64-bit `label`s, PETSc can be configured to use 64-bit indices by passing
@@ -324,7 +324,7 @@ Configure the build:
 Compile the code:
 
 ```
-make -j PETSC_DIR=/Volumes/OpenFOAM/petsc PETSC_ARCH=arch-darwin-c-opt all 
+make -j PETSC_DIR=/Volumes/OpenFOAM/petsc PETSC_ARCH=arch-darwin-c-opt all
 ```
 
 Set environment variables by adding `PETSC_DIR` and `PETSC_ARCH` to `./bash_profile`:
@@ -334,6 +334,5 @@ echo "export PETSC_DIR=/Volumes/OpenFOAM/petsc" >> $HOME/.bash_profile
 echo "export PETSC_ARCH=arch-darwin-c-opt" >> $HOME/.bash_profile
 ```
 
-You are now ready to build solids4foam with PETSc support. 
+You are now ready to build solids4foam with PETSc support.
 Don't forget to your profile or restart your terminal:
-
